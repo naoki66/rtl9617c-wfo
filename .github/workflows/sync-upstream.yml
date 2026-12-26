@@ -1,0 +1,28 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure upstream remote
+        run: git remote add upstream https://github.com/crysister/rtl9617c-wfo.git
+
+      - name: Merge upstream/main and push
+        run: |
+          git fetch upstream main
+          git merge --ff-only upstream/main || git merge --no-edit upstream/main
+          git push origin main
